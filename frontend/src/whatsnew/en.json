@@ -398,6 +398,27 @@
         "Icons, favicon, manifest and the service worker are asked for again before use, and the icons have new addresses, so an installed web app shows the new mark. Windows may keep the old one in the taskbar for a while; pinning the app again helps.",
         "No new variables, ports or paths."
       ]
+    },
+    "0.14.0": {
+      "lead": "Mattermost is a target of its own now, next to ntfy, Gotify, Telegram and Pushover.",
+      "sections": [
+        {
+          "title": "Mattermost",
+          "body": "In Mattermost, under Integrations, add an incoming webhook for a channel and paste its address here. Critical messages come with 🚨, warnings with ⚠️, all-clears with ✅, along with the title, the text and the link. Everyone in the channel gets them in the Mattermost app.",
+          "where": "Rules › Forwarding to the phone › + Target › Mattermost"
+        },
+        {
+          "title": "The key stays hidden",
+          "body": "Once saved, nexsift shows only the server. The key in the address is stored encrypted like a token and appears neither in the list nor in the log. For another webhook, just paste the new address.",
+          "where": "Rules › Forwarding to the phone › tap a target"
+        }
+      ],
+      "smallTitle": "Also",
+      "small": [
+        "When Mattermost refuses a message, the target says why, for instance that incoming webhooks are switched off.",
+        "nexsift's name and logo show only when the Mattermost server lets integrations set them; otherwise the webhook's name is shown.",
+        "No new variables, ports or paths."
+      ]
     }
   }
 }

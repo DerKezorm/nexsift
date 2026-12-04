@@ -398,6 +398,27 @@
         "Symbole, Favicon, Manifest und der Service Worker werden vor jeder Nutzung neu nachgefragt, und die Symbole haben neue Adressen, damit auch eine installierte Web-App das neue Zeichen zeigt. Windows behält das alte in der Taskleiste womöglich noch eine Weile; die App neu anheften hilft.",
         "Keine neuen Variablen, Ports oder Pfade."
       ]
+    },
+    "0.14.0": {
+      "lead": "Mattermost ist jetzt ein eigenes Ziel, neben ntfy, Gotify, Telegram und Pushover.",
+      "sections": [
+        {
+          "title": "Mattermost",
+          "body": "In Mattermost unter Integrationen einen eingehenden Webhook für einen Kanal anlegen und seine Adresse hier einfügen. Kritisches kommt mit 🚨, Warnungen mit ⚠️, Entwarnungen mit ✅, dazu Titel, Text und Link. Wer im Kanal ist, bekommt es in der Mattermost-App.",
+          "where": "Regeln › Weiterleitung aufs Handy › + Ziel › Mattermost"
+        },
+        {
+          "title": "Der Schlüssel bleibt verborgen",
+          "body": "Nach dem Speichern zeigt nexsift nur noch den Server. Der Schlüssel aus der Adresse wird verschlüsselt gespeichert wie ein Token und steht weder in der Liste noch im Log. Für einen anderen Webhook einfach die neue Adresse einfügen.",
+          "where": "Regeln › Weiterleitung aufs Handy › Ziel antippen"
+        }
+      ],
+      "smallTitle": "Außerdem",
+      "small": [
+        "Lehnt Mattermost eine Nachricht ab, sagt das Ziel warum, etwa dass eingehende Webhooks abgeschaltet sind.",
+        "Name und Logo von nexsift erscheinen nur, wenn der Mattermost-Server Integrationen das erlaubt; sonst steht der Name des Webhooks da.",
+        "Keine neuen Variablen, Ports oder Pfade."
+      ]
     }
   }
 }

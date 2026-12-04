@@ -62,6 +62,7 @@
     "invalid_state": "Unbekannter Zustand.",
     "key_invalid": "Nur Kleinbuchstaben, Ziffern, Punkt, Bindestrich und Unterstrich.",
     "key_taken": "Das benutzt schon eine andere Quelle.",
+    "mattermost_hook_missing": "Bitte die ganze Webhook-Adresse aus Mattermost einfügen, mit /hooks/ und dem Schlüssel.",
     "missing_header": "Die Anfrage kam nicht von der Oberfläche. Bitte die Seite neu laden.",
     "no_token": "Diese Quelle hat keinen Token.",
     "not_found": "Das gibt es nicht mehr. Die Seite neu laden hilft meist.",
@@ -874,6 +875,7 @@
     "how": {
       "apprise": "Apprise API: die Adresse eines Apprise-Servers mit Schlüssel, etwa http://apprise:8000/notify/handy. Apprise verteilt dann weiter.",
       "gotify": "Ein echter Gotify-Server mit der Gotify-App auf dem Handy. Dort eine Anwendung anlegen und ihren Token hier eintragen.",
+      "mattermost": "Ein Kanal in Mattermost. Dort unter Integrationen einen eingehenden Webhook für den Kanal anlegen und seine Adresse hier einfügen. Wer im Kanal ist, bekommt die Meldung in der Mattermost-App.",
       "ntfy": "Die ntfy-App auf dem Handy, mit ntfy.sh oder einem eigenen ntfy-Server. In der App ein Thema abonnieren und hier dessen volle Adresse eintragen.",
       "pushover": "Die Pushover-App auf dem Handy. Auf pushover.net eine Anwendung anlegen (Your Applications, Create an Application), deren API-Token hier eintragen und den User Key aus deinem Pushover-Dashboard.",
       "telegram": "Ein Telegram-Bot schreibt dir. Bot bei @BotFather anlegen, Token hier eintragen, dem Bot einmal schreiben, dann die Chat-ID.",
@@ -884,6 +886,7 @@
     "kind": {
       "apprise": "Apprise",
       "gotify": "Gotify",
+      "mattermost": "Mattermost",
       "ntfy": "ntfy",
       "pushover": "Pushover",
       "telegram": "Telegram",
@@ -930,18 +933,21 @@
     "url": {
       "apprise": "Apprise-Adresse",
       "gotify": "Gotify-Server",
+      "mattermost": "Webhook-Adresse",
       "ntfy": "Adresse des Themas",
       "webhook": "Adresse"
     },
     "urlExample": {
       "apprise": "http://apprise:8000/notify/handy",
       "gotify": "https://gotify.example.com",
+      "mattermost": "https://chat.example.com/hooks/…",
       "ntfy": "https://ntfy.sh/mein-geheimes-thema",
       "webhook": "https://example.com/hook"
     },
     "urlHelp": {
       "apprise": "Die volle Adresse des Apprise-API-Endpunkts, mit Schlüssel.",
       "gotify": "Die Adresse deines Gotify-Servers, ohne /message.",
+      "mattermost": "In Mattermost: Integrationen, Eingehende Webhooks, Hinzufügen, Kanal wählen, Adresse kopieren. Danach zeigt nexsift nur noch den Server, der Schlüssel bleibt gespeichert. Für einen anderen Webhook einfach die neue Adresse einfügen.",
       "ntfy": "Server und Thema zusammen, genau wie in der App abonniert. Ein langes, zufälliges Thema schützt vor Mitlesern.",
       "webhook": "Hierhin schickt nexsift das JSON."
     },

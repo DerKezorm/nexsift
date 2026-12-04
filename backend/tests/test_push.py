@@ -3,6 +3,7 @@
 import asyncio
 import json
 from datetime import timedelta
+from secrets import token_hex
 
 import httpx
 from fastapi.testclient import TestClient
@@ -295,3 +296,76 @@ def test_a_german_title_with_umlauts_reaches_ntfy(client: TestClient, operator: 
     assert len(SENT) == 1
     title = SENT[0]["headers"]["title"]
     assert title.startswith("=?UTF-8?B?") or "prüft" in title
+
+
+# Made up on every run: a fixed value in the shape of a real key is what secret scanners are there to stop.
+MATTERMOST_KEY = token_hex(13)
+
+
+def _mattermost(client: TestClient) -> dict:
+    SENT.clear()
+    push.transport_for_tests = httpx.MockTransport(_record)
+    hook = f"https://chat.example.com/team-chat/hooks/{MATTERMOST_KEY}"
+    body = {"kind": "mattermost", "name": "Ops", "url": hook, "min_priority": "crit"}
+    response = client.post("/api/targets", json=body, headers=UI)
+    assert response.status_code == 201, response.text
+    created = response.json()
+    # The key is the secret part of the address: the list shows the server only.
+    assert MATTERMOST_KEY not in json.dumps(created) and created["has_token"] is True
+    assert created["url"] == "https://chat.example.com/team-chat"
+    return created
+
+
+def test_mattermost_gets_alarm_and_all_clear(client: TestClient, operator: dict) -> None:
+    from tests.test_senders import KUMA_DOWN, KUMA_UP
+
+    _mattermost(client)
+    send = _hook(client, "uptimekuma")
+    send(**KUMA_DOWN)
+    _run()
+    send(**KUMA_UP)
+    _run()
+    assert [entry["url"] for entry in SENT] == [f"https://chat.example.com/team-chat/hooks/{MATTERMOST_KEY}"] * 2
+    alarm, clear = (json.loads(entry["body"]) for entry in SENT)
+    assert alarm["text"].startswith(":rotating_light: **Server: cloud is not reachable**\n")
+    assert alarm["username"] == "nexsift" and alarm["icon_url"] == push.icons.NEXSIFT_LOGO
+    assert clear["text"].startswith(":white_check_mark: **Server: cloud is reachable again**\nResolved after ")
+
+
+def test_mattermost_keeps_its_key_and_takes_a_new_one(client: TestClient, operator: dict) -> None:
+    target = _mattermost(client)
+    body = {"kind": "mattermost", "name": "Ops", "min_priority": "crit"}
+    # Saving what the form shows (the server only) keeps the key.
+    kept = client.put(f"/api/targets/{target['id']}", json={**body, "url": target["url"] + "/"}, headers=UI)
+    assert kept.status_code == 200 and kept.json()["url"] == "https://chat.example.com/team-chat"
+    assert client.post(f"/api/targets/{target['id']}/test", headers=UI).json() == {"ok": True}
+    assert SENT[-1]["url"].endswith(f"/hooks/{MATTERMOST_KEY}")
+    # A new address brings a new key.
+    moved = client.put(
+        f"/api/targets/{target['id']}",
+        json={**body, "url": f"https://mm.example.org/hooks/{MATTERMOST_KEY[::-1]}"},
+        headers=UI,
+    )
+    assert moved.json()["url"] == "https://mm.example.org"
+    client.post(f"/api/targets/{target['id']}/test", headers=UI)
+    assert SENT[-1]["url"] == f"https://mm.example.org/hooks/{MATTERMOST_KEY[::-1]}"
+
+
+def test_mattermost_wants_the_whole_hook(client: TestClient, operator: dict) -> None:
+    for url in ("https://chat.example.com", "https://chat.example.com/hooks/", ""):
+        refused = client.post("/api/targets", json={"kind": "mattermost", "name": "M", "url": url}, headers=UI)
+        assert refused.status_code == 422
+        assert refused.json()["detail"]["code"] == "mattermost_hook_missing"
+        assert refused.json()["detail"]["field"] == "url"
+
+
+def test_mattermost_says_what_is_wrong(client: TestClient, operator: dict) -> None:
+    target = _mattermost(client)
+    refusal = {"id": "web.incoming_webhook.disabled.app_error", "message": "Incoming webhooks have been disabled."}
+    push.transport_for_tests = httpx.MockTransport(lambda request: httpx.Response(400, json=refusal))
+    assert client.post(f"/api/targets/{target['id']}/test", headers=UI).json() == {
+        "ok": False,
+        "error": "Mattermost: Incoming webhooks have been disabled.",
+    }
+    push.transport_for_tests = httpx.MockTransport(lambda request: httpx.Response(404, text="Invalid webhook"))
+    assert client.post(f"/api/targets/{target['id']}/test", headers=UI).json()["error"] == "answered HTTP 404"

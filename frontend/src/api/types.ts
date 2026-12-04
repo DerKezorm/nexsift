@@ -186,7 +186,7 @@ export interface Rule {
   built_in: string
 }
 
-export type TargetKind = 'webpush' | 'ntfy' | 'gotify' | 'telegram' | 'pushover' | 'apprise' | 'webhook'
+export type TargetKind = 'webpush' | 'ntfy' | 'gotify' | 'telegram' | 'pushover' | 'mattermost' | 'apprise' | 'webhook'
 
 export interface Target {
   id: number

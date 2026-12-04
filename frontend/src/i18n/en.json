@@ -62,6 +62,7 @@
     "invalid_state": "Unknown state.",
     "key_invalid": "Only lowercase letters, digits, dots, dashes and underscores.",
     "key_taken": "Another source already uses this.",
+    "mattermost_hook_missing": "Please paste the whole webhook address from Mattermost, with /hooks/ and the key.",
     "missing_header": "The request did not come from the interface. Please reload the page.",
     "no_token": "This source has no token.",
     "not_found": "This is gone. Reloading the page usually helps.",
@@ -874,6 +875,7 @@
     "how": {
       "apprise": "Apprise API: the address of an Apprise server with a key, like http://apprise:8000/notify/phone. Apprise spreads it further.",
       "gotify": "A real Gotify server with the Gotify app on the phone. Create an application there and enter its token here.",
+      "mattermost": "A channel in Mattermost. There, under Integrations, add an incoming webhook for the channel and paste its address here. Everyone in the channel gets the message in the Mattermost app.",
       "ntfy": "The ntfy app on the phone, with ntfy.sh or your own ntfy server. Subscribe to a topic in the app and enter its full address here.",
       "pushover": "The Pushover app on the phone. On pushover.net create an application (Your Applications, Create an Application), enter its API token here and the user key from your Pushover dashboard.",
       "telegram": "A Telegram bot writes to you. Create the bot with @BotFather, enter the token here, write to the bot once, then the chat ID.",
@@ -884,6 +886,7 @@
     "kind": {
       "apprise": "Apprise",
       "gotify": "Gotify",
+      "mattermost": "Mattermost",
       "ntfy": "ntfy",
       "pushover": "Pushover",
       "telegram": "Telegram",
@@ -930,18 +933,21 @@
     "url": {
       "apprise": "Apprise address",
       "gotify": "Gotify server",
+      "mattermost": "Webhook address",
       "ntfy": "Topic address",
       "webhook": "Address"
     },
     "urlExample": {
       "apprise": "http://apprise:8000/notify/phone",
       "gotify": "https://gotify.example.com",
+      "mattermost": "https://chat.example.com/hooks/…",
       "ntfy": "https://ntfy.sh/my-secret-topic",
       "webhook": "https://example.com/hook"
     },
     "urlHelp": {
       "apprise": "The full address of the Apprise API endpoint, with the key.",
       "gotify": "The address of your Gotify server, without /message.",
+      "mattermost": "In Mattermost: Integrations, Incoming Webhooks, Add, choose the channel, copy the address. Afterwards nexsift shows only the server; the key stays stored. For another webhook, just paste the new address.",
       "ntfy": "Server and topic together, exactly as subscribed in the app. A long, random topic keeps others from reading along.",
       "webhook": "nexsift sends the JSON here."
     },

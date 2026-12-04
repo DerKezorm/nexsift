@@ -17,7 +17,7 @@ import { Symbol } from '../Symbol'
 import { Badge, Banner, Button, Field, Section, SelectField, Switch } from '../ui'
 import { WebPushSignup, type Subscription } from './WebPushSignup'
 
-const KINDS: TargetKind[] = ['webpush', 'ntfy', 'gotify', 'telegram', 'pushover', 'apprise', 'webhook']
+const KINDS: TargetKind[] = ['webpush', 'ntfy', 'gotify', 'telegram', 'pushover', 'mattermost', 'apprise', 'webhook']
 const PRIORITIES: Priority[] = ['info', 'warn', 'crit']
 
 interface Draft {

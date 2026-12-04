@@ -24,6 +24,8 @@ logger = logging.getLogger("nexsift.targets")
 router = APIRouter(prefix="/api/targets", tags=["targets"])
 
 CLOCK = re.compile(r"^([01]\d|2[0-3]):[0-5]\d$")
+#: Mattermost's webhook address, as copied from Integrations: server (maybe with a path), then /hooks/ and the key.
+MATTERMOST_HOOK = re.compile(r"^(?P<server>https?://.+?)/hooks/(?P<key>[A-Za-z0-9]+)/?$", re.IGNORECASE)
 #: Per kind: what is required, and which of the fields are secret (kept when left empty on an edit).
 FIELDS: dict[str, dict[str, tuple[str, ...]]] = {
     "ntfy": {"required": ("url",), "secret": ("token",)},
@@ -31,6 +33,8 @@ FIELDS: dict[str, dict[str, tuple[str, ...]]] = {
     "telegram": {"required": ("token", "chat_id"), "secret": ("token",)},
     # The application's API token and the user (or group) key it sends to.
     "pushover": {"required": ("token", "user"), "secret": ("token",)},
+    # The server and the key of an incoming webhook; the whole address goes in, the list shows the server only.
+    "mattermost": {"required": ("url", "token"), "secret": ("token",)},
     "apprise": {"required": ("url",), "secret": ()},
     "webhook": {"required": ("url",), "secret": ()},
     # The address at the push service and the two keys of the device, from the browser's sign-up.
@@ -101,12 +105,24 @@ def _apply(target: Target, payload: TargetIn) -> None:
         "p256dh": payload.p256dh.strip(),
         "auth": payload.auth.strip(),
     }
+    if payload.kind == "mattermost":
+        # The key is the secret part of the address: it is kept apart, so it is never shown again.
+        if hook := MATTERMOST_HOOK.match(values["url"]):
+            values["url"], values["token"] = hook.group("server"), hook.group("key")
+        values["url"] = values["url"].rstrip("/")
     if payload.kind == "webpush" and not values["url"].lower().startswith("https://"):
         # Only a fresh sign-up brings a whole address; the host shown in the list is no address.
         values["url"] = ""
     for key, value in values.items():
         if value or key not in FIELDS[payload.kind]["secret"]:
             config[key] = value
+    if payload.kind == "mattermost" and not config.get("token"):
+        raise fehler(
+            "mattermost_hook_missing",
+            "Paste the whole webhook address from Mattermost, with /hooks/ and the key.",
+            422,
+            field="url",
+        )
     for key in FIELDS[payload.kind]["required"]:
         if not config.get(key):
             raise fehler("target_field_missing", f"The field {key} is required for this target.", 422, field=key)

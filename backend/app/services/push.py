@@ -42,7 +42,7 @@ from . import sources as sources_service
 
 logger = logging.getLogger("nexsift.push")
 
-TARGET_KINDS = ("ntfy", "gotify", "telegram", "pushover", "webhook", "apprise", "webpush")
+TARGET_KINDS = ("ntfy", "gotify", "telegram", "pushover", "mattermost", "webhook", "apprise", "webpush")
 #: Pauses between attempts; after the last one the delivery counts as failed and shows on the target.
 RETRY_SECONDS = (30, 120, 600, 1800, 3600)
 TIMEOUT = httpx.Timeout(10.0, connect=5.0)
@@ -433,6 +433,8 @@ GOTIFY_PRIORITY = {CRIT: 8, WARN: 5}
 #: through the quiet hours set in the Pushover app. Info arrives without a sound.
 PUSHOVER_PRIORITY = {CRIT: 1, WARN: 0}
 PUSHOVER_URL = "https://api.pushover.net/1/messages.json"
+#: Mattermost has no priority for incoming webhooks; the emoji in front of the title says how urgent it is.
+MATTERMOST_MARK = {CRIT: ":rotating_light: ", WARN: ":warning: "}
 
 
 async def send(
@@ -446,8 +448,8 @@ async def send(
     icon: str = "",
 ) -> None:
     """One message to one target. Raises ``PushError`` with a short, readable reason. ``icon`` reaches ntfy only,
-    and only with the switch on; otherwise ntfy gets nexsift's logo. Gotify, Telegram and Pushover have no picture
-    per message, and web push always shows nexsift's own logo. In 0.8.0 web push carried the source's too; the
+    and only with the switch on; otherwise ntfy gets nexsift's logo. Gotify, Telegram, Pushover and Mattermost have no
+    picture per message, and web push always shows nexsift's own logo. In 0.8.0 web push carried the source's too; the
     service worker may load pictures from nexsift only, and Chrome showed no picture at all."""
     config = target_config(target)
     if target.kind == "webpush":
@@ -504,6 +506,12 @@ async def send(
                 response = await client.post(PUSHOVER_URL, data=form)
                 if 400 <= response.status_code < 500:
                     raise PushError(_pushover_reason(response))
+            elif target.kind == "mattermost":
+                response = await client.post(
+                    f"{url.rstrip('/')}/hooks/{token}", json=_mattermost_post(title, body, priority, kind, link)
+                )
+                if 400 <= response.status_code < 500:
+                    raise PushError(_mattermost_reason(response))
             elif target.kind == "apprise":
                 kind = {CRIT: "failure", WARN: "warning"}.get(priority, "info")
                 response = await client.post(url, json={"title": title, "body": body or title, "type": kind})
@@ -567,6 +575,27 @@ def _pushover_reason(response: httpx.Response) -> str:
         errors = []
     said = "; ".join(str(error) for error in errors if isinstance(error, str))[:200]
     return f"Pushover: {said}" if said else f"answered HTTP {response.status_code}"
+
+
+def _mattermost_post(title: str, body: str, priority: str, kind: str, link: str) -> dict[str, Any]:
+    """An incoming webhook post (discussion #8): the title bold with its mark, the text under it, the link last. The
+    name and picture show only when the Mattermost server lets integrations set them; otherwise it names the hook."""
+    mark = ":white_check_mark: " if kind == "allclear" else MATTERMOST_MARK.get(priority, "")
+    lines = [f"{mark}**{title}**", body, link]
+    return {
+        "text": "\n".join(line for line in lines if line)[:4000],
+        "username": "nexsift",
+        "icon_url": icons.NEXSIFT_LOGO,
+    }
+
+
+def _mattermost_reason(response: httpx.Response) -> str:
+    """Mattermost names the problem (webhooks switched off, the hook deleted); the key is not in it."""
+    try:
+        said = str(response.json().get("message") or "")[:200]
+    except (ValueError, AttributeError):
+        said = ""
+    return f"Mattermost: {said}" if said else f"answered HTTP {response.status_code}"
 
 
 def _header(text: str) -> str:
